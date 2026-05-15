@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Idea Presentation</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary:   #5B5FFF;
+  --coral:     #FF6B6B;
+  --mint:      #00D4AA;
+  --amber:     #FFD93D;
+  --purple:    #A855F7;
+  --bg:        #F8F9FF;
+  --surface:   #FFFFFF;
+  --text:      #14142B;
+  --muted:     #6B7280;
+  --border:    #E5E7EB;
+  --radius:    20px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── PROGRESS BAR ── */
+.progress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--coral));
+  transition: width .6s cubic-bezier(.4,0,.2,1);
+  z-index: 200;
+}
+
+/* ── SLIDE SYSTEM ── */
+.deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+
+.slide {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  padding: 64px 80px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: transform .55s cubic-bezier(.65,0,.35,1), opacity .55s cubic-bezier(.65,0,.35,1);
+}
+.slide.from-right { transform: translateX(100%); opacity: 0; }
+.slide.from-left  { transform: translateX(-100%); opacity: 0; }
+.slide.active     { transform: translateX(0);   opacity: 1; pointer-events: all; }
+.slide.to-left    { transform: translateX(-100%); opacity: 0; }
+.slide.to-right   { transform: translateX(100%);  opacity: 0; }
+
+/* ── NAVIGATION ── */
+.nav {
+  position: fixed; bottom: 36px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 16px;
+  background: rgba(255,255,255,.88); backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 10px 20px;
+  box-shadow: 0 8px 32px rgba(91,95,255,.1);
+  z-index: 100;
+}
+.nav-btn {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: white; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: border-color .2s, color .2s, background .2s;
+  color: var(--text);
+}
+.nav-btn:not(:disabled):hover { border-color: var(--primary); color: var(--primary); background: #EEEFFF; }
+.nav-btn:disabled { opacity: .3; cursor: not-allowed; }
+.nav-btn svg { width: 14px; height: 14px; }
+
+.dots { display: flex; align-items: center; gap: 6px; }
+.dot {
+  height: 8px; width: 8px; border-radius: 4px;
+  background: var(--border); cursor: pointer;
+  transition: all .35s cubic-bezier(.4,0,.2,1);
+}
+.dot.active { background: var(--primary); width: 22px; }
+
+.counter {
+  font-size: 12px; font-weight: 600; color: var(--muted);
+  min-width: 36px; text-align: center;
+}
+
+/* ════════════════════════════════
+   SLIDE 1 — HERO
+   ════════════════════════════════ */
+#s1 { background: var(--bg); }
+
+.blobs {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+}
+.blob {
+  position: absolute; border-radius: 50%; filter: blur(90px);
+}
+.b1 { width: 620px; height: 620px; background: var(--primary); top: -220px; right: -160px; opacity: .1; }
+.b2 { width: 420px; height: 420px; background: var(--coral); bottom: -120px; left: -120px; opacity: .09; }
+.b3 { width: 320px; height: 320px; background: var(--mint); top: 48%; left: 42%; opacity: .07; }
+
+.shapes { position: absolute; inset: 0; pointer-events: none; }
+.sh {
+  position: absolute; border-radius: 14px;
+  animation: float 6s ease-in-out infinite;
+}
+.sh1 { width:58px;height:58px; background:linear-gradient(135deg,var(--primary),#818CF8); top:14%; left:7%;  opacity:.65; animation-delay:0s; }
+.sh2 { width:38px;height:38px; background:linear-gradient(135deg,var(--coral),#FB923C);  top:22%; right:8%; border-radius:50%; opacity:.65; animation-delay:-2s; }
+.sh3 { width:46px;height:46px; background:linear-gradient(135deg,var(--mint),#0284C7);   bottom:24%; left:10%; border-radius:50%; opacity:.6; animation-delay:-4s; }
+.sh4 { width:32px;height:32px; background:linear-gradient(135deg,var(--amber),var(--coral)); bottom:28%; right:7%; opacity:.6; animation-delay:-1s; }
+.sh5 { width:24px;height:24px; background:linear-gradient(135deg,var(--purple),var(--primary)); top:55%; left:18%; border-radius:50%; opacity:.5; animation-delay:-3s; }
+
+@keyframes float {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  33%  { transform: translateY(-18px) rotate(4deg); }
+  66%  { transform: translateY(-9px)  rotate(-3deg); }
+}
+
+.hero { position: relative; text-align: center; max-width: 820px; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, #EEEEFF, #E8FFF8);
+  border: 1px solid rgba(91,95,255,.2);
+  border-radius: 100px; padding: 7px 18px;
+  font-size: 12px; font-weight: 700; letter-spacing: .1em;
+  color: var(--primary); margin-bottom: 36px; text-transform: uppercase;
+}
+.badge-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--primary);
+  animation: blink 2s infinite;
+}
+@keyframes blink {
+  0%,100% { opacity:1; transform:scale(1); }
+  50%      { opacity:.4; transform:scale(1.6); }
+}
+
+.hero-h1 {
+  font-size: clamp(52px, 7.5vw, 94px);
+  font-weight: 900; line-height: 1.03; letter-spacing: -.035em;
+  margin-bottom: 28px;
+}
+.grad { background: linear-gradient(135deg, var(--primary) 20%, var(--coral) 80%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+.hero-sub {
+  font-size: 19px; color: var(--muted); line-height: 1.65;
+  max-width: 540px; margin: 0 auto 52px;
+}
+
+.pills { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 18px; border-radius: 12px;
+  font-size: 14px; font-weight: 600;
+}
+.p1 { background: #EEEEFF; color: var(--primary); }
+.p2 { background: #FFF0F0; color: var(--coral); }
+.p3 { background: #EDFFF9; color: #009E80; }
+.pill-ico { font-size: 16px; }
+
+/* ════════════════════════════════
+   SLIDE 2 — CONCEPT MAP
+   ════════════════════════════════ */
+#s2 { background: var(--bg); }
+
+.grid-bg {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(91,95,255,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(91,95,255,.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.slide-head {
+  text-align: center; margin-bottom: 36px; position: relative; z-index: 2;
+}
+.slide-label {
+  font-size: 11px; font-weight: 800; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--primary); margin-bottom: 10px;
+}
+.slide-title {
+  font-size: clamp(30px, 4.5vw, 52px);
+  font-weight: 900; letter-spacing: -.025em; line-height: 1.12;
+}
+
+.map {
+  position: relative; width: 100%; max-width: 880px; height: 400px;
+  z-index: 2;
+}
+.map-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.node {
+  position: absolute;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; cursor: pointer;
+  transition: transform .25s, box-shadow .25s;
+}
+
+/* center */
+.node-core {
+  width: 152px; height: 152px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary) 0%, #818CF8 100%);
+  color: #fff;
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  box-shadow: 0 20px 60px rgba(91,95,255,.4);
+  z-index: 10;
+}
+.node-core:hover { transform: translate(-50%,-50%) scale(1.06); box-shadow: 0 28px 70px rgba(91,95,255,.5); }
+
+/* satellites */
+.node-sat {
+  width: 116px; height: 116px; border-radius: 22px;
+  color: #fff; z-index: 5;
+}
+.node-sat:hover { transform: translateY(-5px) scale(1.04); }
+
+/* side nodes (left/right) need to preserve their translateY */
+.node-side {
+  width: 100px; height: 100px; border-radius: 22px;
+  color: #fff; z-index: 5;
+}
+
+.nA { background: linear-gradient(135deg, var(--coral), #FB923C); box-shadow: 0 12px 36px rgba(255,107,107,.35); top: 3%; left: 5%; }
+.nB { background: linear-gradient(135deg, var(--mint), #0284C7);  box-shadow: 0 12px 36px rgba(0,212,170,.3);   top: 3%; right: 5%; }
+.nC { background: linear-gradient(135deg, var(--purple), #6366F1); box-shadow: 0 12px 36px rgba(168,85,247,.3); bottom: 3%; left: 5%; }
+.nD { background: linear-gradient(135deg, #F59E0B, #EF4444);       box-shadow: 0 12px 36px rgba(245,158,11,.3); bottom: 3%; right: 5%; }
+.nE {
+  background: linear-gradient(135deg, #10B981, #059669);
+  box-shadow: 0 12px 36px rgba(16,185,129,.3);
+  top: 50%; left: 2.5%;
+  transform: translateY(-50%);
+}
+.nE:hover { transform: translateY(-50%) scale(1.05) !important; }
+.nF {
+  background: linear-gradient(135deg, #F43F5E, #BE123C);
+  box-shadow: 0 12px 36px rgba(244,63,94,.3);
+  top: 50%; right: 2.5%;
+  transform: translateY(-50%);
+}
+.nF:hover { transform: translateY(-50%) scale(1.05) !important; }
+
+.n-icon  { font-size: 30px; margin-bottom: 4px; }
+.n-label { font-size: 12px; font-weight: 800; padding: 0 8px; line-height: 1.2; }
+.n-sub   { font-size: 10px; opacity: .75; padding: 2px 6px 0; }
+
+.node-core .n-icon  { font-size: 38px; margin-bottom: 6px; }
+.node-core .n-label { font-size: 15px; font-weight: 800; }
+.node-core .n-sub   { font-size: 11px; }
+
+/* ════════════════════════════════
+   SLIDE 3 — BREAKDOWN
+   ════════════════════════════════ */
+#s3 { background: var(--bg); }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  width: 100%; max-width: 960px;
+  position: relative; z-index: 2;
+}
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 26px 22px;
+  border: 1.5px solid var(--border);
+  transition: transform .28s, box-shadow .28s, border-color .28s;
+  cursor: pointer;
+  position: relative; overflow: hidden;
+}
+.card::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--c, var(--primary));
+}
+.card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 24px 56px rgba(0,0,0,.09);
+  border-color: transparent;
+}
+
+.c-ico {
+  width: 50px; height: 50px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin-bottom: 14px;
+  background: var(--cbg, #EEEEFF);
+}
+.c-title { font-size: 16px; font-weight: 800; margin-bottom: 7px; letter-spacing: -.01em; }
+.c-desc  { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.c-tag {
+  display: inline-block; margin-top: 12px;
+  padding: 3px 10px; border-radius: 100px;
+  font-size: 11px; font-weight: 700;
+  background: var(--cbg, #EEEEFF);
+  color: var(--ct, var(--primary));
+}
+
+/* card theme vars */
+.c1 { --c:#5B5FFF; --cbg:#EEEEFF; --ct:#5B5FFF; }
+.c2 { --c:#FF6B6B; --cbg:#FFF0F0; --ct:#D94444; }
+.c3 { --c:#00D4AA; --cbg:#EDFFF9; --ct:#009E80; }
+.c4 { --c:#A855F7; --cbg:#F5EEFF; --ct:#8B33D4; }
+.c5 { --c:#F59E0B; --cbg:#FFFBEE; --ct:#B97008; }
+.c6 { --c:#F43F5E; --cbg:#FFF0F3; --ct:#C02545; }
+</style>
+</head>
+<body>
+
+<div class="progress" id="prog"></div>
+
+<div class="deck" id="deck">
+
+  <!-- ═══ SLIDE 1 · HERO ═══════════════════════════ -->
+  <div class="slide active from-right" id="s1">
+    <div class="blobs">
+      <div class="blob b1"></div>
+      <div class="blob b2"></div>
+      <div class="blob b3"></div>
+    </div>
+    <div class="shapes">
+      <div class="sh sh1"></div>
+      <div class="sh sh2"></div>
+      <div class="sh sh3"></div>
+      <div class="sh sh4"></div>
+      <div class="sh sh5"></div>
+    </div>
+
+    <div class="hero">
+      <div class="badge"><span class="badge-dot"></span>New Idea · 2026</div>
+      <h1 class="hero-h1">
+        The Future<br>
+        <span class="grad">Starts Here</span>
+      </h1>
+      <p class="hero-sub">
+        A crisp one-liner that frames the idea. Follow with one sentence
+        on the opportunity it addresses or the problem it solves.
+      </p>
+      <div class="pills">
+        <div class="pill p1"><span class="pill-ico">✦</span> Concept A</div>
+        <div class="pill p2"><span class="pill-ico">⚡</span> Concept B</div>
+        <div class="pill p3"><span class="pill-ico">🌿</span> Concept C</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SLIDE 2 · CONCEPT MAP ════════════════════ -->
+  <div class="slide from-right" id="s2">
+    <div class="grid-bg"></div>
+
+    <div class="slide-head">
+      <div class="slide-label">How It Connects</div>
+      <h2 class="slide-title">The Big Picture</h2>
+    </div>
+
+    <div class="map" id="map">
+      <svg class="map-svg" id="mapSvg" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr1" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L7,3z" fill="#5B5FFF" opacity=".7"/>
+          </marker>
+          <marker id="arr2" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L7,3z" fill="#00D4AA" opacity=".7"/>
+          </marker>
+          <marker id="arr3" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L7,3z" fill="#A855F7" opacity=".7"/>
+          </marker>
+          <marker id="arr4" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L7,3z" fill="#F59E0B" opacity=".7"/>
+          </marker>
+          <marker id="arr5" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L7,3z" fill="#10B981" opacity=".7"/>
+          </marker>
+          <marker id="arr6" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L7,3z" fill="#F43F5E" opacity=".7"/>
+          </marker>
+        </defs>
+      </svg>
+
+      <!-- CENTER -->
+      <div class="node node-core" id="nCore">
+        <div class="n-icon">✦</div>
+        <div class="n-label">Core Idea</div>
+        <div class="n-sub">the centre</div>
+      </div>
+
+      <!-- SATELLITES -->
+      <div class="node node-sat nA" id="nA">
+        <div class="n-icon">🔥</div>
+        <div class="n-label">Concept A</div>
+        <div class="n-sub">short note</div>
+      </div>
+      <div class="node node-sat nB" id="nB">
+        <div class="n-icon">⚡</div>
+        <div class="n-label">Concept B</div>
+        <div class="n-sub">short note</div>
+      </div>
+      <div class="node node-sat nC" id="nC">
+        <div class="n-icon">🌊</div>
+        <div class="n-label">Concept C</div>
+        <div class="n-sub">short note</div>
+      </div>
+      <div class="node node-sat nD" id="nD">
+        <div class="n-icon">🎯</div>
+        <div class="n-label">Concept D</div>
+        <div class="n-sub">short note</div>
+      </div>
+      <div class="node node-side nE" id="nE">
+        <div class="n-icon">💡</div>
+        <div class="n-label">E</div>
+      </div>
+      <div class="node node-side nF" id="nF">
+        <div class="n-icon">🚀</div>
+        <div class="n-label">F</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SLIDE 3 · BREAKDOWN ══════════════════════ -->
+  <div class="slide from-right" id="s3">
+    <div class="slide-head">
+      <div class="slide-label">The Detail</div>
+      <h2 class="slide-title">Breaking It Down</h2>
+    </div>
+
+    <div class="cards">
+      <div class="card c1">
+        <div class="c-ico">🎨</div>
+        <div class="c-title">Design</div>
+        <div class="c-desc">Describe the visual and experience layer. What does it look and feel like?</div>
+        <span class="c-tag">UX · Interface</span>
+      </div>
+      <div class="card c2">
+        <div class="c-ico">⚙️</div>
+        <div class="c-title">Mechanics</div>
+        <div class="c-desc">Explain the core mechanism. How does the underlying system actually work?</div>
+        <span class="c-tag">Technical</span>
+      </div>
+      <div class="card c3">
+        <div class="c-ico">👥</div>
+        <div class="c-title">Users</div>
+        <div class="c-desc">Who is this for? Define the audience and their specific unmet needs.</div>
+        <span class="c-tag">Research</span>
+      </div>
+      <div class="card c4">
+        <div class="c-ico">💰</div>
+        <div class="c-title">Value</div>
+        <div class="c-desc">What value does this create? Quantify the benefit or transformation.</div>
+        <span class="c-tag">Business</span>
+      </div>
+      <div class="card c5">
+        <div class="c-ico">🗺️</div>
+        <div class="c-title">Roadmap</div>
+        <div class="c-desc">Phase 1, 2, 3 — the key milestones laid out simply and clearly.</div>
+        <span class="c-tag">Planning</span>
+      </div>
+      <div class="card c6">
+        <div class="c-ico">🔥</div>
+        <div class="c-title">Next Step</div>
+        <div class="c-desc">The single most important action to move this idea forward right now.</div>
+        <span class="c-tag">Action</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn" id="prev" disabled onclick="go(-1)">
+    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 11L5 7l4-4"/>
+    </svg>
+  </button>
+  <div class="dots" id="dots"></div>
+  <span class="counter" id="ctr">1 / 3</span>
+  <button class="nav-btn" id="next" onclick="go(1)">
+    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 3l4 4-4 4"/>
+    </svg>
+  </button>
+</nav>
+
+<script>
+const slides   = [...document.querySelectorAll('.slide')];
+const dotsEl   = document.getElementById('dots');
+const prevBtn  = document.getElementById('prev');
+const nextBtn  = document.getElementById('next');
+const ctrEl    = document.getElementById('ctr');
+const progEl   = document.getElementById('prog');
+
+let cur = 0;
+let busy = false;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(idx) {
+  if (busy || idx === cur || idx < 0 || idx >= slides.length) return;
+  busy = true;
+
+  const dir  = idx > cur ? 1 : -1;
+  const from = slides[cur];
+  const to   = slides[idx];
+
+  // Position incoming slide off-screen
+  to.classList.remove('active', 'from-right', 'from-left', 'to-left', 'to-right');
+  void to.offsetWidth; // force reflow
+  to.classList.add(dir > 0 ? 'from-right' : 'from-left');
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      // Slide out current
+      from.classList.remove('active');
+      from.classList.add(dir > 0 ? 'to-left' : 'to-right');
+
+      // Slide in next
+      to.classList.remove('from-right', 'from-left');
+      to.classList.add('active');
+
+      cur = idx;
+      updateUI();
+
+      setTimeout(() => {
+        from.classList.remove('to-left', 'to-right', 'active');
+        from.classList.add(dir > 0 ? 'from-right' : 'from-left');
+        busy = false;
+        if (cur === 1) drawMap();
+      }, 580);
+    });
+  });
+}
+
+function go(dir) { goTo(cur + dir); }
+
+function updateUI() {
+  ctrEl.textContent = `${cur + 1} / ${slides.length}`;
+  prevBtn.disabled  = cur === 0;
+  nextBtn.disabled  = cur === slides.length - 1;
+  [...dotsEl.children].forEach((d, i) => d.classList.toggle('active', i === cur));
+  progEl.style.width = ((cur + 1) / slides.length * 100) + '%';
+}
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown')  go(1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')    go(-1);
+});
+
+// Touch
+let tx = 0;
+document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+document.addEventListener('touchend',   e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 48) go(dx < 0 ? 1 : -1);
+});
+
+/* ── CONCEPT MAP CONNECTIONS ── */
+const MAP_NODES = [
+  { id: 'nA', color: '#FF6B6B', marker: 'arr1', dash: '' },
+  { id: 'nB', color: '#00D4AA', marker: 'arr2', dash: '' },
+  { id: 'nC', color: '#A855F7', marker: 'arr3', dash: '' },
+  { id: 'nD', color: '#F59E0B', marker: 'arr4', dash: '8,4' },
+  { id: 'nE', color: '#10B981', marker: 'arr5', dash: '4,4' },
+  { id: 'nF', color: '#F43F5E', marker: 'arr6', dash: '4,4' },
+];
+
+function centerOf(el, container) {
+  const er = el.getBoundingClientRect();
+  const cr = container.getBoundingClientRect();
+  return {
+    x: er.left - cr.left + er.width  / 2,
+    y: er.top  - cr.top  + er.height / 2,
+    rx: er.width  / 2,
+    ry: er.height / 2,
+  };
+}
+
+function edgePt(from, toward) {
+  const dx = toward.x - from.x;
+  const dy = toward.y - from.y;
+  const ang = Math.atan2(dy, dx);
+  return { x: from.x + from.rx * Math.cos(ang), y: from.y + from.ry * Math.sin(ang) };
+}
+
+let mapDrawn = false;
+function drawMap() {
+  if (mapDrawn) return;
+  mapDrawn = true;
+
+  const svg  = document.getElementById('mapSvg');
+  const cont = document.getElementById('map');
+  const core = centerOf(document.getElementById('nCore'), cont);
+
+  MAP_NODES.forEach(({ id, color, marker, dash }, i) => {
+    const sat   = centerOf(document.getElementById(id), cont);
+    const start = edgePt(core, sat);
+    const end   = edgePt(sat, core);
+
+    const mx  = (start.x + end.x) / 2;
+    const my  = (start.y + end.y) / 2;
+    const dx  = end.x - start.x;
+    const dy  = end.y - start.y;
+    const cpx = mx - dy * .18;
+    const cpy = my + dx * .18;
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', `M${start.x},${start.y} Q${cpx},${cpy} ${end.x},${end.y}`);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', color);
+    path.setAttribute('stroke-width', '2');
+    path.setAttribute('stroke-opacity', '.55');
+    path.setAttribute('marker-end', `url(#${marker})`);
+    if (dash) path.setAttribute('stroke-dasharray', dash);
+
+    let len = 200;
+    try { len = path.getTotalLength(); } catch(_) {}
+    path.style.strokeDasharray  = len;
+    path.style.strokeDashoffset = len;
+    path.style.transition = `stroke-dashoffset .7s ${i * .08}s ease-out`;
+    svg.appendChild(path);
+
+    requestAnimationFrame(() => { path.style.strokeDashoffset = '0'; });
+  });
+}
+
+updateUI();
+</script>
+</body>
+</html>
